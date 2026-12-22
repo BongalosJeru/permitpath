@@ -1,6 +1,6 @@
 # PermitPath | Business permit renewal tracker
 
-We designed PermitPath to help small business owners keep track of their business permit renewals. Owners can follow a checklist of requirements, review documents, track application progress and see upcoming deadlines.
+PermitPath is a mobile-focused UI/UX prototype designed to help small business owners manage their business permit renewals. Owners can follow a checklist of requirements, review documents, track application progress and see upcoming deadlines.
 
 **Tools** · Figma · HTML · CSS · JavaScript
 
@@ -14,9 +14,7 @@ PermitPath is an interactive prototype using sample data. It has no backend, dat
 
 ## Design process
 
-We created two fictional user personas and a journey map, then developed low-, medium- and high-fidelity wireframes and connected the final screens in Figma.
-
-I worked on the project proposal, design rules, personas, journey map and interactive prototype. Other team members created the wireframes and high-fidelity UI.
+The design process includes two fictional user personas, a journey map, design guidelines, low-, medium- and high-fidelity wireframes, and an interactive prototype with connected screens in Figma.
 
 [User personas](design/personas.jpg) · [Journey map](design/journey-map.jpg) · [Full design process in Figma](https://www.figma.com/design/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=1-8)
 
