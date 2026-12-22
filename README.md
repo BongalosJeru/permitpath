@@ -26,7 +26,10 @@ Open `index.html` in a modern browser with JavaScript enabled. No installation o
 
 ## Project preview
 
-[![PermitPath dashboard](screenshots/permitpath-dashboard.png)](screenshots/permitpath-dashboard.png)
+<a href="https://bongalosjeru.github.io/screenshots/permitpath-dashboard.png"><img src="https://bongalosjeru.github.io/screenshots/permitpath-dashboard.png" width="22%" alt="PermitPath Dashboard"></a>
+<a href="https://bongalosjeru.github.io/screenshots/permitpath-checklist.png"><img src="https://bongalosjeru.github.io/screenshots/permitpath-checklist.png" width="22%" alt="PermitPath Checklist"></a>
+<a href="https://bongalosjeru.github.io/screenshots/permitpath-upload.png"><img src="https://bongalosjeru.github.io/screenshots/permitpath-upload.png" width="22%" alt="PermitPath Document upload"></a>
+<a href="https://bongalosjeru.github.io/screenshots/permitpath-tracker.png"><img src="https://bongalosjeru.github.io/screenshots/permitpath-tracker.png" width="22%" alt="PermitPath Application tracker"></a>
 
 [Dashboard](screenshots/permitpath-dashboard.png) · [Checklist](screenshots/permitpath-checklist.png) · [Document upload](screenshots/permitpath-upload.png) · [Application tracker](screenshots/permitpath-tracker.png)
 
