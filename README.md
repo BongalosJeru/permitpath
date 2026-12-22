@@ -1,43 +1,33 @@
-# PermitPath — Business Permit Renewal Tracker
+# PermitPath | Business permit renewal tracker
 
-An academic group project for Foundations of Human-Computer Interaction (HCI). PermitPath is a mobile-focused UI/UX prototype that guides small business owners through permit renewal, from preparing requirements to tracking an application.
+We designed PermitPath to help small business owners keep track of their business permit renewals. Owners can follow a checklist of requirements, review documents, track application progress and see upcoming deadlines.
 
-[Try the browser prototype](https://bongalosjeru.github.io/projects/permitpath/) · [Figma design file](https://www.figma.com/design/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=1-8) · [Interactive Figma prototype](https://www.figma.com/proto/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=109-365&p=f&scaling=min-zoom&content-scaling=fixed&page-id=1%3A7&starting-point-node-id=109%3A365&show-proto-sidebar=1)
+**Tools** · Figma · HTML · CSS · JavaScript
 
-> **Prototype only:** All permit requirements, fees, accounts, application statuses and deadlines are illustrative. There is no government integration, backend, database, payment processing or real submission. Use sample data and test documents only.
+[Try the browser prototype](https://bongalosjeru.github.io/projects/permitpath/) · [Figma design](https://www.figma.com/design/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=1-8) · [Figma prototype](https://www.figma.com/proto/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=109-365&p=f&scaling=min-zoom&content-scaling=fixed&page-id=1%3A7&starting-point-node-id=109%3A365&show-proto-sidebar=1)
+
+## How it works
+
+The mobile interface guides owners from business profile setup through document preparation, review and submission. It shows the renewal status, fees, deadlines and document vault, with clear error messages, adjustable text size and confirmation before submission.
+
+PermitPath is an interactive prototype using sample data. It has no backend, database, government integration or real payments or submissions. Use fictional details and test documents only.
 
 ## Design process
 
-- Identified common pain points: unclear requirements, repeated office visits, missing documents, and confusing application status.
-- Created two fictional user personas representing different levels of digital confidence and mapped the renewal journey.
-- Designed low-, medium-, and high-fidelity wireframes, then connected the final design into an interactive 16-screen Figma prototype.
-- Applied HCI principles: consistency, visibility of progress, plain language, readable text, error prevention and confirmation before submission.
+We created two fictional user personas and a journey map, then developed low-, medium- and high-fidelity wireframes and connected the final screens in Figma.
 
-## Key features demonstrated
+I worked on the project proposal, design rules, personas, journey map and interactive prototype. Other team members created the wireframes and high-fidelity UI.
 
-- Business profile and guided requirements checklist
-- Simulated document selection, validation and preview
-- Review and confirmation screens, application tracker and fee summary
-- Deadline reminders, document vault and text-size settings
-
-## My contributions
-
-I worked on the project proposal, design rules, user personas, journey mapping and interactive prototype. The low-, medium- and high-fidelity wireframes and UI were collaborative work by other members of the HCI project team.
-
-## Preview
-
-| Dashboard | Checklist | Document upload | Application tracker |
-| --- | --- | --- | --- |
-| ![Dashboard](screenshots/permitpath-dashboard.png) | ![Checklist](screenshots/permitpath-checklist.png) | ![Upload](screenshots/permitpath-upload.png) | ![Tracker](screenshots/permitpath-tracker.png) |
-
-Screenshots are cropped from the group's high-fidelity Figma export.
-
-## UX artifacts
-
-- [User personas](design/personas.jpg)
-- [User journey map](design/journey-map.jpg)
-- [Full design process and wireframes in Figma](https://www.figma.com/design/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=1-8)
+[User personas](design/personas.jpg) · [Journey map](design/journey-map.jpg) · [Full design process in Figma](https://www.figma.com/design/cRnSOUOkfWOf4rCIJxlQVj/PermitPath-%E2%80%93-HCI-Final?node-id=1-8)
 
 ## Run locally
 
-Open `index.html` in a modern browser with JavaScript enabled. No installation or server is required. The prototype uses HTML, CSS and JavaScript; its font may load from Google Fonts if internet access is available.
+Open `index.html` in a modern browser with JavaScript enabled. No installation or server is required. An internet connection may be needed to load the Google Fonts typeface.
+
+## Project preview
+
+[![PermitPath dashboard](screenshots/permitpath-dashboard.png)](screenshots/permitpath-dashboard.png)
+
+[Dashboard](screenshots/permitpath-dashboard.png) · [Checklist](screenshots/permitpath-checklist.png) · [Document upload](screenshots/permitpath-upload.png) · [Application tracker](screenshots/permitpath-tracker.png)
+
+[Jeru Bongalos’s portfolio](https://bongalosjeru.github.io/)
