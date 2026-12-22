@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PermitPath – Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fa;--surface:#fff;--text:#1a1f2b;--muted:#4b5565;
+  --navy:#14365d;--navy-tint:#e8eef6;--teal:#0f766e;--teal-tint:#e3f1ef;
+  --divider:#e2e6ec;--border:#8792a2;
+  --warning:#b45309;--warning-tint:#fdf1e3;
+  --danger:#b42318;--danger-tint:#fce9e7;
+  --success:#1b7f4b;--success-tint:#e6f4ec;
+  --ease:cubic-bezier(.22,.8,.24,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:#dfe4ec;color:var(--text);display:flex;align-items:center;justify-content:center;overflow:hidden}
+button{font-family:inherit}
+
+/* ---------- Phone frame (390 x 844, same as Figma) ---------- */
+#phone{position:relative;width:390px;height:844px;background:var(--bg);overflow:hidden;border-radius:36px;box-shadow:0 20px 60px rgba(20,54,93,.25);flex:none}
+@media (max-width:480px){
+  body{background:var(--bg)}
+  #phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none;transform:none!important}
+}
+#screens,.screen{position:absolute;inset:0}
+.screen{display:flex;flex-direction:column;background:var(--bg);will-change:transform}
+
+/* ---------- Layout blocks ---------- */
+.sb{height:34px;flex:none;padding:14px 24px 0;font-size:14px;line-height:20px;font-weight:600;color:var(--text)}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:8px 24px 16px;overflow-y:auto;scrollbar-width:none}
+.body::-webkit-scrollbar{display:none}
+.foot{flex:none;background:var(--surface);border-top:1px solid var(--divider);padding:16px 24px 24px;display:flex;flex-direction:column;gap:8px}
+.nav{height:72px;flex:none;background:var(--surface);border-top:1px solid var(--divider);display:flex;padding:8px}
+.tab{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:var(--muted);font-size:14px;line-height:20px;font-weight:400;cursor:pointer;transition:transform .12s}
+.tab:active{transform:scale(.94)}
+.tab.on{color:var(--teal);font-weight:600;cursor:default}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Type ---------- */
+h1{font-size:28px;line-height:36px;font-weight:700;color:var(--navy)}
+.sub{font-size:16px;line-height:24px;color:var(--muted)}
+.head{display:flex;flex-direction:column;gap:8px}
+.t1{font-size:16px;line-height:22px;font-weight:600;color:var(--text)}
+.t2{font-size:14px;line-height:20px;color:var(--muted)}
+
+/* ---------- Buttons ---------- */
+.btn{height:52px;width:100%;border-radius:12px;border:0;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:22px;font-weight:600;cursor:pointer;transition:transform .12s,opacity .12s}
+.btn:active{transform:scale(.98);opacity:.92}
+.btn.pri{background:var(--navy);color:#fff}
+.btn.alt{background:transparent;color:var(--teal)}
+.btn.out{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+.top{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between}
+.back{display:flex;align-items:center;gap:4px;min-height:48px;background:none;border:0;color:var(--navy);font-size:16px;line-height:22px;font-weight:600;cursor:pointer}
+.top .r{font-size:14px;line-height:20px;font-weight:500;color:var(--muted)}
+.tap{cursor:pointer;transition:transform .12s}
+.tap:active{transform:scale(.985)}
+
+/* ---------- Form fields ---------- */
+.fld{display:flex;flex-direction:column;gap:8px;width:100%}
+.fld .lb{font-size:16px;line-height:22px;font-weight:500}
+.fld input,.fld select{height:52px;width:100%;border:1.5px solid var(--border);border-radius:12px;background:#fff;padding:0 16px;font-family:inherit;font-size:16px;line-height:22px;color:var(--text);outline:none;appearance:none;-webkit-appearance:none;transition:border-color .15s,box-shadow .15s}
+.fld input::placeholder{color:var(--muted);opacity:1}
+.fld input:focus,.fld select:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-tint)}
+.fld.err input{border:2px solid var(--danger);padding:0 15.5px}
+.fld.err input::placeholder{color:var(--danger)}
+.fld .hint{font-size:14px;line-height:20px;color:var(--muted)}
+.shake{animation:shake .32s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ---------- Welcome ---------- */
+.hero{background:var(--navy);padding:14px 24px 28px;border-radius:0 0 28px 28px;display:flex;flex-direction:column;gap:12px;flex:none}
+.hero .tm{font-size:14px;line-height:20px;font-weight:600;color:#fff}
+.logo{display:flex;align-items:center;gap:12px}
+.mark{width:64px;height:64px;border-radius:32px;background:var(--teal);display:flex;align-items:center;justify-content:center}
+.brand{font-size:32px;line-height:40px;font-weight:700;color:#fff}
+.hero h2{font-size:24px;line-height:32px;font-weight:600;color:#fff}
+.hero p{font-size:16px;line-height:24px;color:var(--navy-tint)}
+.ben{display:flex;align-items:center;gap:16px;padding:16px;background:#fff;border-radius:16px}
+.circ{width:48px;height:48px;border-radius:24px;background:var(--teal-tint);display:flex;align-items:center;justify-content:center;flex:none}
+.ben>div:last-child{display:flex;flex-direction:column;gap:2px}
+
+/* ---------- Progress ---------- */
+.bar{height:8px;border-radius:4px;overflow:hidden;width:100%;background:var(--divider)}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--teal);animation:grow .8s var(--ease) .15s both}
+@keyframes grow{from{width:0}}
+.prog{display:flex;flex-direction:column;gap:8px}
+.bars{display:flex;gap:8px}
+.bars span{flex:1;height:8px;border-radius:4px;background:var(--divider);cursor:pointer;transition:background .3s}
+.bars span.on{background:var(--teal)}
+.plabel{font-size:14px;line-height:20px;font-weight:600;color:var(--teal)}
+.saved{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:600;color:var(--success);animation:rise .45s var(--ease) .25s both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- Dashboard ---------- */
+.greet h3{font-size:24px;line-height:32px;font-weight:700;color:var(--navy)}
+.greet p{font-size:16px;line-height:24px;color:var(--muted)}
+.greet{display:flex;flex-direction:column;gap:2px}
+.status{background:var(--navy);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.status .bar{background:rgba(255,255,255,.25)}
+.status .bar i{background:#fff}
+.st20{font-size:20px;line-height:28px;font-weight:600;color:#fff}
+.st14{font-size:14px;line-height:20px;font-weight:500;color:var(--navy-tint)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;font-size:14px;line-height:20px;font-weight:600;white-space:nowrap}
+.chip.wn{background:var(--warning-tint);color:var(--warning)}
+.chip.nv{background:var(--navy-tint);color:var(--navy)}
+.chip.ok{background:var(--success-tint);color:var(--success)}
+.card{background:#fff;border-radius:16px;padding:16px}
+.card.row{display:flex;align-items:center;gap:12px}
+.card.row .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.lbl{font-size:14px;line-height:20px;font-weight:500;color:var(--muted)}
+.big{font-size:18px;line-height:26px;font-weight:600}
+.shorts{display:flex;gap:12px}
+.sc{flex:1;min-height:120px;background:#fff;border:1px solid var(--divider);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+
+/* ---------- Checklist ---------- */
+.office{display:flex;flex-direction:column;gap:4px}
+.oh{display:flex;align-items:center;gap:8px;font-size:16px;line-height:22px;font-weight:600;color:var(--navy)}
+.req{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px;background:#fff;border:1px solid var(--divider);border-radius:12px}
+.req .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stt{font-size:14px;line-height:20px;font-weight:500}
+.stt.ok{color:var(--success)}.stt.wn{color:var(--warning)}.stt.mu{color:var(--muted)}
+
+/* ---------- Details / upload ---------- */
+.info{display:flex;gap:12px;padding:16px;background:#fff;border-radius:16px}
+.ico{width:40px;height:40px;border-radius:20px;background:var(--teal-tint);display:flex;align-items:center;justify-content:center;flex:none}
+.info .l{font-size:14px;line-height:20px;font-weight:600;color:var(--teal)}
+.info .v{font-size:16px;line-height:24px}
+.info .v.b{font-size:20px;font-weight:600;color:var(--navy)}
+.info>div:last-child{display:flex;flex-direction:column;gap:2px}
+.tipbox{background:var(--teal-tint);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.tipbox .hd{display:flex;align-items:center;gap:8px;font-size:16px;line-height:22px;font-weight:600;color:var(--teal)}
+.tip{display:flex;gap:8px;align-items:flex-start;font-size:16px;line-height:24px}
+.tip .ic{margin-top:2px}
+.drop{background:#fff;border:2px dashed var(--border);border-radius:16px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.drop:hover{border-color:var(--navy)}
+.banner{display:flex;align-items:center;gap:12px;padding:16px;background:var(--success-tint);border-radius:12px;color:var(--success);font-size:16px;line-height:22px;font-weight:600;animation:rise .4s var(--ease) both}
+.pv{background:#fff;border:1px solid var(--divider);border-radius:16px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0 24px;text-align:center;animation:rise .45s var(--ease) .08s both}
+.pv .nm{font-size:16px;line-height:22px;font-weight:600;word-break:break-all}
+.chks{display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px}
+
+/* ---------- Review / success / fees ---------- */
+.sum{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.sum .dh{font-size:14px;line-height:20px;font-weight:600;color:var(--teal)}
+.sum .dr{display:flex;align-items:center;gap:8px;font-size:16px;line-height:24px}
+.total{display:flex;align-items:center;justify-content:space-between;background:var(--navy-tint);border-radius:16px;padding:16px}
+.total b{font-size:24px;line-height:32px;font-weight:700;color:var(--navy)}
+.total span{font-size:18px;line-height:24px;font-weight:600}
+.okmark{width:80px;height:80px;border-radius:40px;background:var(--success);display:flex;align-items:center;justify-content:center;animation:pop .55s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.center{text-align:center}
+.refc{background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;text-align:center}
+.nextc{background:var(--teal-tint);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;width:100%}
+.nextc .tt{font-size:16px;line-height:22px;font-weight:600;color:var(--teal)}
+.nextc .sp{display:flex;gap:8px;align-items:flex-start;font-size:16px;line-height:24px}
+.nextc .sp .ic{margin-top:2px}
+.rise{animation:rise .5s var(--ease) both}
+.fees{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.fee{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fee>div{display:flex;flex-direction:column}
+.fee b{font-size:16px;line-height:24px;font-weight:600;white-space:nowrap}
+
+/* ---------- Tracker ---------- */
+.tl{background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.stage{display:flex;gap:16px}
+.mk{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mk u{display:block;width:2px;height:44px;background:var(--divider);border-radius:1px}
+.mk u.on{background:var(--teal)}
+.stx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+
+/* ---------- Deadlines ---------- */
+.dl{display:flex;align-items:center;gap:12px;padding:12px;background:#fff;border-radius:12px}
+.dt{width:56px;height:56px;border-radius:10px;background:var(--navy-tint);color:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.dt.rd{background:var(--danger-tint);color:var(--danger)}
+.dt span{font-size:14px;line-height:16px;font-weight:600}
+.dt b{font-size:20px;line-height:24px;font-weight:700}
+.dl .tx{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.rem{background:#fff;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.rem .hd,.setc .hd{display:flex;align-items:center;gap:8px;font-size:16px;line-height:22px;font-weight:600;color:var(--navy)}
+.trow{display:flex;align-items:center;gap:12px;min-height:48px;font-size:16px;line-height:24px}
+.trow>span{flex:1}
+.sw{width:92px;height:32px;display:flex;align-items:center;gap:8px;background:none;border:0;cursor:pointer;flex:none}
+.sw .trk{width:56px;height:32px;border-radius:16px;background:var(--border);position:relative;transition:background .22s}
+.sw .trk i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .22s var(--ease)}
+.sw b{width:28px;font-size:14px;line-height:20px;font-weight:600;color:var(--muted);transition:color .2s}
+.sw.on .trk{background:var(--teal)}
+.sw.on .trk i{transform:translateX(24px)}
+.sw.on b{color:var(--teal)}
+
+/* ---------- Vault / settings ---------- */
+.vd{display:flex;gap:12px;align-items:flex-start;padding:16px;background:#fff;border-radius:16px}
+.vd .circ{background:var(--navy-tint)}
+.vd .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.setc{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.setc.n{gap:4px}
+.sizes{display:flex;gap:8px}
+.opt{flex:1;min-height:56px;padding:8px 4px;border-radius:12px;border:2px solid var(--border);background:#fff;color:var(--text);font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .12s}
+.opt:active{transform:scale(.97)}
+.opt.on{background:var(--navy);border-color:var(--navy);color:#fff}
+#sample{font-size:18px;line-height:26px;transition:font-size .2s,line-height .2s}
+#sample.standard{font-size:16px;line-height:24px}
+#sample.large{font-size:18px;line-height:26px}
+#sample.xl{font-size:20px;line-height:26px}
+
+/* ---------- Overlay: dialogs + toast ---------- */
+#overlay{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:0 24px}
+#overlay.open,#overlay.closing{display:flex}
+.scrim{position:absolute;inset:0;background:rgba(26,31,43,.55)}
+.dlg{position:relative;width:100%;background:#fff;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.dlg .dc{width:56px;height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center}
+.dlg h3{font-size:22px;line-height:30px;font-weight:700;color:var(--navy)}
+.dlg p{font-size:16px;line-height:24px}
+.dlg .acts{display:flex;flex-direction:column;gap:8px;width:100%;padding-top:8px}
+#overlay.open .scrim{animation:fadeIn .2s ease-out both}
+#overlay.open .dlg{animation:dlgIn .28s var(--ease) both}
+#overlay.closing .scrim{animation:fadeOut .16s ease-in both}
+#overlay.closing .dlg{animation:dlgOut .16s ease-in both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes dlgOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.96)}}
+#toast{position:absolute;left:24px;right:24px;top:52px;z-index:60;background:var(--success);color:#fff;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.2);opacity:0;transform:translateY(-18px);pointer-events:none;transition:opacity .22s,transform .32s var(--ease)}
+#toast.show{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- Icon sprite (24x24, stroke icons) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10"/><path d="M2 10l2-6h16l2 6c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3c0 1.7-1.3 3-3 3s-3-1.3-3-3z"/><path d="M10 20v-5h4v5"/></symbol>
+<symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+<symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></symbol>
+<symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/></symbol>
+<symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</defs></svg>
+
+<div id="phone">
+  <div id="screens">
+    <!-- Static welcome fallback: keeps the page from appearing blank if a preview blocks JavaScript. -->
+    <div class="screen" id="static-welcome">
+      <div class="hero"><div class="tm">9:41</div><div class="logo"><div class="mark"><svg class="ic" style="width:32px;height:32px;color:#fff"><use href="#i-store"/></svg></div><div class="brand">PermitPath</div></div><h2>Renew your business permit with confidence.</h2><p>See everything you need before you go to any office.</p></div>
+      <div class="body" style="padding:24px 24px 16px">
+        <div class="ben"><div class="circ"><svg class="ic"><use href="#i-clipboard-list"/></svg></div><div><div class="t1">One checklist, grouped by office</div><div class="t2">Know what to bring before you go.</div></div></div>
+        <div class="ben"><div class="circ"><svg class="ic"><use href="#i-bell"/></svg></div><div><div class="t1">Reminders you can trust</div><div class="t2">Get deadline alerts by SMS or push.</div></div></div>
+        <div class="ben"><div class="circ"><svg class="ic"><use href="#i-map-pin"/></svg></div><div><div class="t1">See where your application is</div><div class="t2">Track every stage until approval.</div></div></div>
+      </div>
+      <div class="foot"><div class="t2" style="text-align:center">To use the interactive prototype, open this file in Chrome or Safari with JavaScript enabled.</div></div>
+    </div>
+  </div>
+  <div id="overlay"></div>
+  <div id="toast"></div>
+</div>
+<input id="fPhoto" type="file" accept="image/*" capture="environment" hidden>
+<input id="fFile" type="file" hidden>
+
+<script>
+/* ======================= DATA ======================= */
+const REQS=[
+ {id:'brgy',office:'Barangay Hall',name:'Barangay Business Clearance',ready:true,fee:500,what:'Proof that your business is cleared to operate in your barangay.',where:'Barangay Hall. Open Monday to Friday, 8:00 AM to 5:00 PM.',time:'About 1 working day'},
+ {id:'ctc',office:'City Treasurer’s Office',name:'Community Tax Certificate',ready:true,fee:350,what:'Proof that you paid your community tax for the year.',where:'City Treasurer’s Office. Open Monday to Friday, 8:00 AM to 5:00 PM.',time:'About 1 working day'},
+ {id:'prev',office:'City Treasurer’s Office',name:'Previous permit and receipt',ready:false,fee:0,what:'A copy of last year’s business permit and its official receipt.',where:'Use your own copy. Take a photo or scan it, then upload it here.',time:'No waiting time'},
+ {id:'san',office:'City Health Office',name:'Sanitary Permit',ready:false,fee:800,what:'Proof that your premises meet health and sanitation rules.',where:'City Health Office. Open Monday to Friday, 8:00 AM to 5:00 PM.',time:'About 2 working days'},
+ {id:'fire',office:'Bureau of Fire Protection',name:'Fire Safety Inspection Certificate',ready:false,fee:1200,what:'Proof that your premises passed a fire safety inspection this year.',where:'Bureau of Fire Protection, City Fire Station. Open Monday to Friday, 8:00 AM to 5:00 PM.',time:'About 3 working days'}
+];
+const S={dirty:false,req:'fire',file:null,size:'large',tog:{sms:true,push:true,email:false}};
+const peso=n=>'₱'+n.toLocaleString('en-US');
+const ready=()=>REQS.filter(r=>r.ready).length;
+const reqOf=()=>REQS.find(r=>r.id===S.req);
+const $=s=>document.querySelector(s);
+
+/* ======================= HELPERS ======================= */
+const ic=(n,s=24,c='',sw='')=>`<svg class="ic" style="width:${s}px;height:${s}px${c?`;color:${c}`:''}${sw?`;stroke-width:${sw}`:''}"><use href="#i-${n}"/></svg>`;
+const sb=()=>`<div class="sb">9:41</div>`;
+const topBar=(right='')=>`<div class="top"><button class="back" data-back>${ic('chevron-left')}Back</button><span class="r">${right||'&#8203;'}</span></div>`;
+const btn=(l,k,a='')=>`<button class="btn ${k}" ${a}>${l}</button>`;
+const foot=(...b)=>`<div class="foot">${b.join('')}</div>`;
+const TABS=[['home','Home','dash'],['clipboard-list','Checklist','list'],['map-pin','Tracker','track'],['folder','Vault','vault'],['sliders','Settings','settings']];
+const nav=a=>`<nav class="nav">${TABS.map(([i,l,id])=>`<button class="tab${a===id?' on':''}" ${a===id?'':`data-tab="${id}"`}>${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+const fld=(id,label,ph,err,hint='',type='text',val='')=>`<label class="fld" for="${id}"><span class="lb">${label}</span><input id="${id}" type="${type}" placeholder="${ph}" data-ph="${ph}" data-err="${err}" value="${val}" autocomplete="off">${hint?`<span class="hint">${hint}</span>`:''}</label>`;
+const sw=k=>`<button class="sw${S.tog[k]?' on':''}" data-sw="${k}" role="switch" aria-checked="${S.tog[k]}"><span class="trk"><i></i></span><b>${S.tog[k]?'On':'Off'}</b></button>`;
+const info=(i,l,v,b)=>`<div class="info"><div class="ico">${ic(i,24,'var(--teal)')}</div><div><div class="l">${l}</div><div class="v${b?' b':''}">${v}</div></div></div>`;
+const fmt=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const groups=()=>{const g=[];REQS.forEach(r=>{let x=g.find(y=>y.o===r.office);if(!x){x={o:r.office,r:[]};g.push(x)}x.r.push(r)});return g};
+const reqRow=r=>`<div class="req tap" data-act="open" data-id="${r.id}">${ic(r.ready?'circle-check':'circle',24,r.ready?'var(--success)':'var(--border)')}<div class="rt"><div class="t1">${r.name}</div><div class="stt ${r.ready?'ok':'wn'}">${r.ready?'Ready':'To upload'}</div></div>${ic('chevron-right',24,'var(--muted)')}</div>`;
+
+/* ======================= SCREENS ======================= */
+const BPT=['','Business details','Location','Current permit'];
+const bpHead=[null,['Tell us about your business','We use this to build your renewal checklist.'],['Where is your business?','Each office has its own rules by location.'],['Your current permit','We will set your reminders from this date.']];
+const bpBody=n=>n===1
+ ?fld('b-name','Business name','Business name','Enter your business name','','text','Brew &amp; Bean Café')+
+  `<label class="fld"><span class="lb">Type of business</span><select id="b-type"><option>Food and beverage</option><option>Retail</option><option>Services</option><option>Manufacturing</option><option>Other</option></select><span class="hint">Pick the closest match.</span></label>`+
+  fld('b-emp','Number of employees','0','Enter a number','','text','6')
+ :n===2
+ ?fld('b-st','Street address','Street address','Enter your street address','','text','123 Sample Street')+
+  fld('b-brgy','Barangay','Barangay','Enter your barangay','','text','Barangay Sample')+
+  fld('b-city','City or municipality','City or municipality','Enter your city','','text','Quezon City')+
+  `<div class="saved">${ic('circle-check',20,'var(--success)')}Progress saved</div>`
+ :fld('b-no','Permit number','Permit number','Enter your permit number')+
+  fld('b-exp','Permit expiry date','Month DD, YYYY','Enter the expiry date','Use the date printed on your permit.','text','January 31, 2027')+
+  `<div class="saved">${ic('circle-check',20,'var(--success)')}Progress saved</div>`;
+const bp=n=>`${sb()}<div class="body">${topBar(`Step ${n} of 3`)}<div class="prog"><div class="bars">${[1,2,3].map(i=>`<span class="${i<=n?'on':''}" ${i!==n?`data-go="bp${i}" data-m="swap"`:''}></span>`).join('')}</div><div class="plabel">Step ${n} of 3: ${BPT[n]}</div></div><div class="head"><h1>${bpHead[n][0]}</h1><p class="sub">${bpHead[n][1]}</p></div>${bpBody(n)}</div>${foot(btn(n<3?'Next':'Save and continue','pri',`data-act="bp${n}"`))}`;
+
+const SC={
+welcome:()=>`<div class="hero"><div class="tm">9:41</div><div class="logo"><div class="mark">${ic('store',32,'#fff')}</div><div class="brand">PermitPath</div></div><h2>Renew your business permit with confidence.</h2><p>See everything you need before you go to any office.</p></div>
+<div class="body" style="padding:24px 24px 16px">${[['clipboard-list','One checklist, grouped by office','Know what to bring before you go.'],['bell','Reminders you can trust','Get deadline alerts by SMS or push.'],['map-pin','See where your application is','Track every stage until approval.']].map(([i,t,d])=>`<div class="ben"><div class="circ">${ic(i,24,'var(--teal)')}</div><div><div class="t1">${t}</div><div class="t2">${d}</div></div></div>`).join('')}</div>
+${foot(btn('Create account','pri','data-go="create"'),btn('I already have an account: Sign in','alt','data-go="signin"'))}`,
+
+create:()=>`${sb()}<div class="body">${topBar()}<div class="head"><h1>Create your account</h1><p class="sub">Use your mobile number so we can send reminders.</p></div>
+${fld('c-name','Full name','Your full name','Enter your full name')}
+${fld('c-mob','Mobile number','09XX XXX XXXX','Enter your mobile number','We send deadline reminders here.','tel')}
+${fld('c-mail','Email address','you@example.com','Enter your email address','','email')}
+${fld('c-pw','Password','At least 8 characters','Enter a password','Use letters and numbers.','password')}</div>
+${foot(btn('Create account','pri','data-act="create"'),btn('Already have an account? Sign in','alt','data-go="signin" data-m="swap"'))}`,
+
+signin:()=>`${sb()}<div class="body">${topBar()}<div class="head" style="gap:8px"><h1>Welcome back</h1><p class="sub">Sign in to continue your renewal.</p></div>
+${fld('s-id','Mobile number or email','Mobile number or email','Enter your mobile number or email')}
+${fld('s-pw','Password','Your password','Enter your password','','password')}
+${btn('Forgot password?','alt')}</div>
+${foot(btn('Sign in','pri','data-act="signin"'),btn('New here? Create an account','alt','data-go="create" data-m="swap"'))}`,
+
+bp1:()=>bp(1),bp2:()=>bp(2),bp3:()=>bp(3),
+
+dash:()=>{const n=ready();return `${sb()}<div class="body"><div class="greet"><h3>Brew &amp; Bean Café</h3><p>Business permit renewal 2027</p></div>
+<div class="status tap" data-go="list"><span class="chip wn">${ic('clock',16,'var(--warning)')}Renewal due soon</span><div class="st20">Your permit expires on January 31, 2027</div><div class="bar"><i style="width:${n/5*100}%"></i></div><div class="st14">${n} of 5 requirements ready</div></div>
+<div class="card row tap" data-act="open" data-id="fire"><div class="circ">${ic('calendar',24,'var(--teal)')}</div><div class="tx"><span class="lbl">Next deadline</span><span class="big" style="font-size:18px">January 20, 2027</span><span class="t2">Upload Fire Safety Inspection Certificate</span></div></div>
+<div class="shorts"><div class="sc tap" data-go="fees">${ic('wallet',24,'var(--teal)')}<div class="t1">Fees summary</div><div class="t2">What you will pay</div></div><div class="sc tap" data-go="deadlines">${ic('calendar',24,'var(--teal)')}<div class="t1">Deadlines and reminders</div><div class="t2">Dates and alerts</div></div></div></div>
+${foot(btn('Start renewal','pri','data-go="list"'))}${nav('dash')}`},
+
+list:()=>{const n=ready();return `${sb()}<div class="body" style="gap:4px;padding:8px 24px">${topBar()}<div class="head" style="margin-bottom:0"><h1>Renewal checklist</h1><div style="display:flex;flex-direction:column;gap:6px"><div class="bar"><i style="width:${n/5*100}%"></i></div><div class="plabel">${n} of 5 requirements ready</div></div></div>
+${groups().map(g=>`<div class="office"><div class="oh">${ic('store',20,'var(--teal)')}<span>${g.o}</span></div>${g.r.map(reqRow).join('')}</div>`).join('')}</div>
+${foot(btn('Review and submit','pri','data-go="review"'))}${nav('list')}`},
+
+detail:()=>{const r=reqOf();return `${sb()}<div class="body" style="gap:12px">${topBar()}<span class="chip nv" style="align-self:flex-start">${ic('store',16,'var(--navy)')}${r.office}</span><h1>${r.name}</h1>
+${info('info','What it is',r.what)}${info('map-pin','Where to get it',r.where)}${info('wallet','Cost',r.fee?peso(r.fee):'No fee',1)}${info('clock','Time needed',r.time,1)}</div>
+${foot(btn('Upload document','pri','data-go="upload"'))}`},
+
+upload:()=>`${sb()}<div class="body">${topBar()}<div class="head"><h1>Upload your document</h1><p class="sub">${reqOf().name}</p></div>
+<div class="tipbox"><div class="hd">${ic('info',20,'var(--teal)')}Before you upload</div>${['Use a JPG, PNG or PDF file.','Keep the file under 10 MB.','Make sure all four corners are visible.'].map(t=>`<div class="tip">${ic('circle-check',20,'var(--teal)')}<span>${t}</span></div>`).join('')}</div>
+<div class="drop tap" data-act="pickFile">${ic('file-text',40,'var(--navy)')}<div class="t1">No document yet</div><div class="t2">Take a photo or choose a file below.</div></div></div>
+${foot(btn('Take a photo','pri','data-act="pickPhoto"'),btn('Choose a file','out','data-act="pickFile"'))}`,
+
+preview:()=>{const f=S.file||{name:'document.jpg',type:'JPG',size:'1.2 MB'};return `${sb()}<div class="body">${topBar()}<div class="head"><h1>Check your document</h1><p class="sub">${reqOf().name}</p></div>
+<div class="banner">${ic('circle-check',24,'var(--success)')}File added. It looks good.</div>
+<div class="pv">${ic('file-text',56,'var(--navy)')}<div class="nm">${f.name}</div><div class="t2">${f.type} · ${f.size}</div></div>
+<div class="chks">${['File type is accepted','File size is under 10 MB','All four corners are visible'].map(t=>`<div class="chk">${ic('circle-check',20,'var(--success)')}<span>${t}</span></div>`).join('')}</div></div>
+${foot(btn('Save to checklist','pri','data-act="saveDoc"'),btn('Replace file','alt','data-act="pickFile"'))}`},
+
+review:()=>{const n=ready(),total=REQS.reduce((a,r)=>a+r.fee,0);return `${sb()}<div class="body" style="gap:12px">${topBar()}<div class="head"><h1>Review your application</h1><p class="sub">Check everything. You can still go back and change it.</p></div>
+<div class="sum"><div class="lbl">Business</div><div class="t1">Brew &amp; Bean Café</div><div class="t2" style="color:var(--text)">123 Sample Street, Barangay Sample, Quezon City</div><div class="t2">Current permit expires January 31, 2027</div></div>
+<div class="sum"><div class="dh">Documents: ${n} of 5 ready</div>${REQS.map(r=>`<div class="dr">${ic(r.ready?'circle-check':'circle',20,r.ready?'var(--success)':'var(--border)')}<span>${r.name}</span></div>`).join('')}</div>
+<div class="total"><span>Total fees</span><b style="font-size:22px">${peso(total)}</b></div></div>
+${foot(btn('Submit application','pri','data-act="submit"'),btn('Save and continue later','alt','data-act="later"'))}`},
+
+done:()=>`${sb()}<div class="body" style="align-items:center;padding-top:40px"><div class="okmark">${ic('check',44,'#fff',3)}</div>
+<h1 class="center rise" style="animation-delay:.15s">Application submitted</h1><p class="sub center rise" style="animation-delay:.22s">We sent your reference number by SMS too.</p>
+<div class="refc tap rise" style="animation-delay:.3s" data-go="track"><span class="lbl">Your reference number</span><h1>PP-2027-004821</h1></div>
+<div class="nextc rise" style="animation-delay:.38s"><div class="tt">What happens next</div>${['The offices review your documents.','We tell you if anything is missing.','You see every stage in the tracker.'].map(t=>`<div class="sp">${ic('circle-check',20,'var(--teal)')}<span>${t}</span></div>`).join('')}</div></div>
+${foot(btn('Track my application','pri','data-go="track"'))}`,
+
+track:()=>{const st=[['circle-check','Submitted','Done · January 15, 2027','ok',1],['circle-check','Documents received','Done · January 15, 2027','ok',1],['clock','Under review','In progress · expected by January 19','wn',0],['circle','Payment','Waiting','mu',0],['circle','Permit ready','Waiting','mu',0]];
+return `${sb()}<div class="body"><h1>Application tracker</h1><span class="chip nv" style="align-self:flex-start">${ic('file-text',16,'var(--navy)')}Reference PP-2027-004821</span>
+<div class="tl">${st.map(([i,t,s,k,on],x)=>`<div class="stage"><div class="mk">${ic(i,24,k==='ok'?'var(--teal)':k==='wn'?'var(--warning)':'var(--border)')}${x<4?`<u class="${on?'on':''}"></u>`:''}</div><div class="stx"><div class="t1">${t}</div><div class="stt ${k}">${s}</div></div></div>`).join('')}</div></div>
+${foot(btn('Back to dashboard','pri','data-tab="dash"'))}${nav('track')}`},
+
+fees:()=>{const total=REQS.reduce((a,r)=>a+r.fee,0);const order=['brgy','ctc','san','fire','prev'].map(id=>REQS.find(r=>r.id===id));return `${sb()}<div class="body">${topBar()}<div class="head"><h1>Fees summary</h1><p class="sub">What you will pay for this renewal.</p></div>
+<div class="fees">${order.map(r=>`<div class="fee"><div><span class="t1">${r.name}</span><span class="t2">${r.office}</span></div><b>${r.fee?peso(r.fee):'No fee'}</b></div>`).join('')}</div>
+<div class="total"><span>Total</span><b>${peso(total)}</b></div><div class="t2">Amounts can change. Confirm at each office.</div></div>
+${foot(btn('See deadlines and reminders','pri','data-go="deadlines"'))}`},
+
+deadlines:()=>`${sb()}<div class="body" style="gap:12px">${topBar()}<h1>Deadlines and reminders</h1>
+${[['JAN','20','Upload Fire Safety Inspection Certificate','Due in 5 days','wn','','data-act="open" data-id="fire"'],['JAN','24','Upload Sanitary Permit','Due in 9 days','wn','','data-act="open" data-id="san"'],['JAN','28','Submit your application','Due in 13 days','mu','','data-go="review"'],['JAN','31','Current permit expires','Last day to renew','ok','rd','']].map(([m,d,t,s,k,c,a])=>`<div class="dl${a?' tap':''}" ${a}><div class="dt ${c}"><span>${m}</span><b>${d}</b></div><div class="tx"><div class="t1">${t}</div><div class="stt" style="color:${k==='wn'?'var(--warning)':k==='mu'?'var(--muted)':'var(--danger)'}">${s}</div></div></div>`).join('')}
+<div class="rem"><div class="hd">${ic('bell',20,'var(--teal)')}Remind me</div><div class="trow"><span>SMS, 3 days before</span>${sw('sms')}</div><div class="trow"><span>Push notification</span>${sw('push')}</div></div></div>
+${foot(btn('Back to dashboard','pri','data-tab="dash"'))}`,
+
+vault:()=>`${sb()}<div class="body" style="gap:12px"><div class="head"><h1>Document vault</h1><p class="sub">All your documents in one place.</p></div>
+${[['Barangay Business Clearance','Added January 8, 2027','ok','Valid until Dec 31, 2027'],['Community Tax Certificate','Added January 8, 2027','ok','Valid until Dec 31, 2027'],['Sanitary Permit','Added January 9, 2027','wn','Expires January 24, 2027']].map(([n,d,k,c])=>`<div class="vd tap"><div class="circ">${ic('file-text',24,'var(--navy)')}</div><div class="tx"><div class="t1">${n}</div><div class="t2">${d}</div><span class="chip ${k}">${ic(k==='ok'?'circle-check':'alert-triangle',16,k==='ok'?'var(--success)':'var(--warning)')}${c}</span></div></div>`).join('')}</div>
+${foot(btn('Add document','pri','data-act="addDoc"'))}${nav('vault')}`,
+
+settings:()=>`${sb()}<div class="body"><h1>Settings</h1>
+<div class="setc"><div class="hd">${ic('type',20,'var(--teal)')}Text size</div><div class="sizes">${[['standard','Standard'],['large','Large'],['xl','Extra large']].map(([k,l])=>`<button class="opt${S.size===k?' on':''}" data-size="${k}">${l}</button>`).join('')}</div><p id="sample" class="${S.size}">Sample: this is how your text will look.</p></div>
+<div class="setc n"><div class="hd">${ic('bell',20,'var(--teal)')}Notifications</div>${[['sms','SMS reminders'],['push','Push notifications'],['email','Email reminders']].map(([k,l])=>`<div class="trow"><span>${l}</span>${sw(k)}</div>`).join('')}</div></div>
+${foot(btn('Save settings','pri','data-act="saveSettings"'))}${nav('settings')}`
+};
+
+/* ======================= ROUTER + TRANSITIONS ======================= */
+const D=window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches?0:340;
+let hist=[],scr=null,busy=false;
+
+function show(id,anim){
+  const wrap=$('#screens');
+  const fallback=$('#static-welcome');
+  if(fallback)fallback.remove();
+  const old=wrap.lastElementChild,el=document.createElement('div');
+  el.className='screen';el.innerHTML=SC[id]();scr=id;
+  if(!old){wrap.appendChild(el);return}
+  if(anim==='back')wrap.insertBefore(el,old);else wrap.appendChild(el);
+  if(!D){old.remove();return}
+  const E='cubic-bezier(.22,.8,.24,1)',sh='-10px 0 30px rgba(20,54,93,.14)';let a=[];
+  if(anim==='fwd'){ // push: new screen slides in from right, old drifts left + dims
+    el.style.boxShadow=sh;
+    a=[el.animate([{transform:'translateX(100%)'},{transform:'translateX(0)'}],{duration:D,easing:E}),
+       old.animate([{transform:'translateX(0)',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.9)'}],{duration:D,easing:E,fill:'forwards'})];
+  }else if(anim==='back'){ // pop: current slides out right, previous returns from left
+    old.style.boxShadow=sh;
+    a=[old.animate([{transform:'translateX(0)'},{transform:'translateX(100%)'}],{duration:D,easing:E,fill:'forwards'}),
+       el.animate([{transform:'translateX(-28%)',filter:'brightness(.9)'},{transform:'translateX(0)',filter:'brightness(1)'}],{duration:D,easing:E})];
+  }else{ // tabs / steps: cross-fade
+    a=[el.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'})];
+  }
+  busy=true;
+  Promise.all(a.map(x=>x.finished)).catch(()=>{}).then(()=>{old.remove();busy=false});
+}
+function go(id,m='push'){
+  if(m==='push')hist.push(id);else if(m==='swap')hist[hist.length-1]=id;else if(m==='reset')hist=[id];
+  show(id,m==='push'?'fwd':'fade');
+}
+function popTo(id){const i=hist.lastIndexOf(id);if(i<0){hist.push(id);show(id,'fwd')}else{hist.length=i+1;show(id,'back')}}
+function back(){
+  if(guard())return;
+  if(hist.length<2)return go('dash','reset');
+  hist.pop();show(hist[hist.length-1],'back');
+}
+function guard(){
+  if(S.dirty&&(scr==='bp2'||scr==='bp3')){
+    dialog({tone:'warn',title:'Leave without saving?',body:'Your changes on this step are not saved yet.',cta:'Keep editing',alt:'Leave without saving',onAlt:()=>{S.dirty=false;back()}});
+    return true;
+  }
+  return false;
+}
+
+/* ======================= DIALOG + TOAST ======================= */
+let closeT;
+function dialog(o){
+  clearTimeout(closeT);
+  const ov=$('#overlay');
+  const T={danger:['var(--danger-tint)','var(--danger)','alert-triangle'],warn:['var(--warning-tint)','var(--warning)','alert-triangle'],info:['var(--navy-tint)','var(--navy)','info']}[o.tone];
+  ov.className='';
+  ov.innerHTML=`<div class="scrim"></div><div class="dlg" role="dialog" aria-modal="true"><div class="dc" style="background:${T[0]}">${ic(T[2],28,T[1])}</div><h3>${o.title}</h3><p>${o.body}</p><div class="acts"><button class="btn pri" data-d="cta">${o.cta}</button><button class="btn out" data-d="alt">${o.alt}</button></div></div>`;
+  void ov.offsetWidth;ov.className='open';
+  ov.onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;closeDialog();(b.dataset.d==='cta'?o.onCta:o.onAlt)?.()};
+}
+function closeDialog(){
+  const ov=$('#overlay');ov.className='closing';
+  closeT=setTimeout(()=>{ov.className='';ov.innerHTML=''},D?170:0);
+}
+let toastT;
+function toast(msg){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+/* ======================= ACTIONS ======================= */
+function validate(ids){
+  let ok=true;
+  ids.forEach(id=>{const i=document.getElementById(id);
+    if(!i.value.trim()){ok=false;i.closest('.fld').classList.add('err');i.placeholder=i.dataset.err;i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}});
+  return ok;
+}
+function pick(photo){const i=photo?$('#fPhoto'):$('#fFile');i.value='';i.click()}
+function handleFile(f){
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  const again=()=>pick(false);
+  if(!['jpg','jpeg','png','pdf'].includes(ext)){
+    const what=(ext==='doc'||ext==='docx')?`a Word file (.${ext})`:`a .${ext} file`;
+    return dialog({tone:'danger',title:'That file type can’t be used',body:`You chose ${what}. Please upload a JPG, PNG or PDF.`,cta:'Choose another file',alt:'Cancel',onCta:again});
+  }
+  if(f.size>10*1024*1024)
+    return dialog({tone:'danger',title:'That file is too big',body:'Please keep the file under 10 MB.',cta:'Choose another file',alt:'Cancel',onCta:again});
+  S.file={name:f.name,type:ext==='jpeg'?'JPG':ext.toUpperCase(),size:fmt(f.size)};
+  scr==='preview'?go('preview','swap'):go('preview');
+}
+const ACT={
+  create(){if(validate(['c-name','c-mob','c-mail','c-pw']))go('bp1')},
+  signin(){if(validate(['s-id','s-pw']))go('dash','reset')},
+  bp1(){S.dirty=false;go('bp2')},
+  bp2(){S.dirty=false;go('bp3')},
+  bp3(){S.dirty=false;toast('Business profile saved');setTimeout(()=>go('dash','reset'),1100)},
+  open(el){S.req=el.dataset.id;go('detail')},
+  pickFile(){pick(false)},
+  pickPhoto(){pick(true)},
+  saveDoc(){reqOf().ready=true;toast('Document saved to your checklist');setTimeout(()=>popTo('list'),900)},
+  addDoc(){S.req=(REQS.find(r=>!r.ready)||REQS[4]).id;go('upload')},
+  later(){toast('Progress saved');setTimeout(()=>go('dash','reset'),900)},
+  submit(){
+    const m=REQS.find(r=>!r.ready);
+    if(m)return dialog({tone:'warn',title:'A document is missing',body:`${m.name} has not been uploaded yet. Add it before you submit.`,cta:'Add it now',alt:'Not now',onCta:()=>{S.req=m.id;go('detail')}});
+    dialog({tone:'info',title:'Submit your application?',body:'After you submit, you cannot change your documents. Please check the details once more.',cta:'Yes, submit',alt:'Go back',onCta:()=>go('done','reset')});
+  },
+  saveSettings(){toast('Settings saved')}
+};
+function toggle(el){
+  const k=el.dataset.sw;S.tog[k]=!S.tog[k];
+  document.querySelectorAll(`[data-sw="${k}"]`).forEach(b=>{b.classList.toggle('on',S.tog[k]);b.setAttribute('aria-checked',S.tog[k]);b.querySelector('b').textContent=S.tog[k]?'On':'Off'});
+}
+function setSize(v){
+  S.size=v;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.size===v));
+  $('#sample').className=v;
+}
+
+/* ======================= EVENTS ======================= */
+$('#phone').addEventListener('click',e=>{
+  const el=e.target.closest('[data-go],[data-back],[data-tab],[data-sw],[data-act],[data-size]');
+  if(!el||busy)return;
+  const d=el.dataset;
+  if(d.back!==undefined)return back();
+  if(d.tab)return go(d.tab,'reset');
+  if(d.go)return go(d.go,d.m||'push');
+  if(d.sw)return toggle(el);
+  if(d.size)return setSize(d.size);
+  if(d.act)ACT[d.act](el);
+});
+$('#phone').addEventListener('input',e=>{
+  const i=e.target,f=i.closest&&i.closest('.fld');if(!f)return;
+  f.classList.remove('err');i.placeholder=i.dataset.ph||'';
+  if(scr==='bp2'||scr==='bp3'||scr==='bp1')S.dirty=true;
+});
+$('#phone').addEventListener('change',e=>{if(e.target.tagName==='SELECT')S.dirty=true});
+['#fPhoto','#fFile'].forEach(s=>$(s).addEventListener('change',e=>{const f=e.target.files[0];if(f)handleFile(f)}));
+
+function fit(){
+  const p=$('#phone');
+  if(innerWidth<=480){p.style.transform='';return}
+  p.style.transform=`scale(${Math.min(1,(innerHeight-32)/844)})`;
+}
+addEventListener('resize',fit);fit();
+try{go('welcome','reset')}catch(error){
+  const wrap=$('#screens');
+  wrap.innerHTML='<div class="screen" style="display:flex;align-items:center;justify-content:center;padding:28px;text-align:center"><div><h1>PermitPath could not start</h1><p class="sub" style="margin-top:12px">Open this HTML file directly in Chrome or Safari and make sure JavaScript is enabled.</p></div></div>';
+  console.error('PermitPath startup error:',error);
+}
+</script>
+</body>
+</html>
